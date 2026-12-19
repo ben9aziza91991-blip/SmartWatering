@@ -225,7 +225,7 @@ export default function DashboardClient({ userName }: { userName: string }) {
               </div>
               <span className={styles.seriesTag}>Pump Data</span>
             </header>
-            <p className={`${styles.pumpState} ${pumpOn ? styles.isOn : styles.isOff}`} aria-live="polite">
+            <p className={`${styles.pumpState} ${pumpOn ? styles.isOff : styles.isOn}`} aria-live="polite">
               {pumpOn ? "Pump is running" : "Pump is stopped"}
             </p>
             <p className={styles.pumpDescription}>
@@ -234,7 +234,7 @@ export default function DashboardClient({ userName }: { userName: string }) {
                 : "The pump is currently inactive. Start it when your plants need water."}
             </p>
             <button
-              className={`${styles.pumpButton} ${pumpOn ? styles.pumpButtonOff : styles.pumpButtonOn}`}
+              className={`${styles.pumpButton} ${pumpOn ? styles.pumpButtonOn : styles.pumpButtonOff}`}
               onClick={() => setPumpOn((isRunning) => !isRunning)}
               type="button"
               aria-pressed={pumpOn}
