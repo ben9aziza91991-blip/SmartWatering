@@ -1,16 +1,16 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import LogoutButton from "@/components/LogoutButton";
 import styles from "./page.module.css";
 
-const readings = [
-  { soil: 683.8029058, temperature: 29.18490786, humidity: 71.78969946, pump: 0 },
-  { soil: 408.5715671, temperature: 33.70720471, humidity: 77.97739053, pump: 1 },
-  { soil: 659.0920744, temperature: 24.76031105, humidity: 60.77628206, pump: 1 },
-  { soil: 842.929764, temperature: 32.73851507, humidity: 59.32354345, pump: 0 },
-  { soil: 414.1993203, temperature: 25.69274449, humidity: 66.62491413, pump: 1 },
-];
+type Reading = {
+  id: number;
+  soil: number;
+  temperature: number;
+  humidity: number;
+  timestamp: string;
+};
 
 type MetricChartProps = {
   title: string;
@@ -36,17 +36,41 @@ function MetricChart({
   const plot = { left: 58, right: 14, top: 16, bottom: 42 };
   const plotWidth = width - plot.left - plot.right;
   const plotHeight = height - plot.top - plot.bottom;
+
+  if (values.length === 0) {
+    return (
+      <article className={styles.card}>
+        <header className={styles.cardHeader}>
+          <div className={styles.metricTitle}>
+            <span className={styles.metricIcon} style={{ color, backgroundColor: tint }} aria-hidden="true">
+              {icon}
+            </span>
+            <div>
+              <h2>{title}</h2>
+              <p>{subtitle}</p>
+            </div>
+          </div>
+          <span className={styles.seriesTag}>0 readings</span>
+        </header>
+        <p style={{ padding: "2rem 0", color: "#6b7280" }}>Waiting for database readings...</p>
+      </article>
+    );
+  }
+
   const minimum = Math.min(...values);
   const maximum = Math.max(...values);
   const span = maximum - minimum || 1;
   const lowerBound = minimum - span * 0.15;
   const upperBound = maximum + span * 0.15;
   const formatValue = (value: number) => value.toFixed(decimals);
+  const divisor = values.length > 1 ? values.length - 1 : 1;
+
   const points = values.map((value, index) => ({
-    x: plot.left + (index / (values.length - 1)) * plotWidth,
+    x: plot.left + (index / divisor) * plotWidth,
     y: plot.top + ((upperBound - value) / (upperBound - lowerBound)) * plotHeight,
     value,
   }));
+
   const linePath = points
     .map((point, index) => `${index === 0 ? "M" : "L"} ${point.x} ${point.y}`)
     .join(" ");
@@ -65,14 +89,14 @@ function MetricChart({
             <p>{subtitle}</p>
           </div>
         </div>
-        <span className={styles.seriesTag}>5 readings</span>
+        <span className={styles.seriesTag}>{values.length} readings</span>
       </header>
 
       <svg
         className={styles.chart}
         viewBox={`0 0 ${width} ${height}`}
         role="img"
-        aria-label={`${title} mock readings: ${values.map(formatValue).join(", ")}`}
+        aria-label={`${title} readings: ${values.map(formatValue).join(", ")}`}
       >
         <defs>
           <linearGradient id={gradientId} x1="0" x2="0" y1="0" y2="1">
@@ -107,7 +131,7 @@ function MetricChart({
       </svg>
 
       <footer className={styles.chartFooter}>
-        <span>Sample 01–05</span>
+        <span>Sample 01–{String(values.length).padStart(2, "0")}</span>
         <span>Latest <strong>{formatValue(values[values.length - 1])}</strong></span>
       </footer>
     </article>
@@ -115,7 +139,32 @@ function MetricChart({
 }
 
 export default function DashboardClient({ userName }: { userName: string }) {
-  const [pumpOn, setPumpOn] = useState(readings[readings.length - 1].pump === 1);
+  const [readings, setReadings] = useState<Reading[]>([]);
+  const [pumpOn, setPumpOn] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+
+    async function loadReadings() {
+      try {
+        const res = await fetch("/api/readings", { cache: "no-store" });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (active && Array.isArray(data.readings)) {
+          setReadings(data.readings);
+        }
+      } catch (err) {
+        console.error("Polling error:", err);
+      }
+    }
+
+    loadReadings();
+    const interval = setInterval(loadReadings, 5000);
+    return () => {
+      active = false;
+      clearInterval(interval);
+    };
+  }, []);
 
   return (
     <main className={styles.page}>
@@ -131,7 +180,9 @@ export default function DashboardClient({ userName }: { userName: string }) {
         <section className={styles.intro}>
           <div>
             <h1>Field dashboard</h1>
-            <p className={styles.welcome}>Welcome back, <span style={{ color: "#398452", fontWeight: "bold" ,textTransform: "capitalize" }}>{userName}</span>. Here’s the latest from your IoT node.</p>
+            <p className={styles.welcome}>
+              Welcome back, <span style={{ color: "#398452", fontWeight: "bold", textTransform: "capitalize" }}>{userName}</span>. Here’s the latest from your IoT node.
+            </p>
           </div>
         </section>
 
@@ -139,7 +190,7 @@ export default function DashboardClient({ userName }: { userName: string }) {
           <MetricChart
             title="Soil Moisture"
             subtitle="Soil sensor reading"
-            values={readings.map((reading) => reading.soil)}
+            values={readings.map((r) => r.soil)}
             color="#398452"
             tint="#e8f4ea"
             icon="◉"
@@ -148,7 +199,7 @@ export default function DashboardClient({ userName }: { userName: string }) {
           <MetricChart
             title="Temperature"
             subtitle="Ambient temperature · °C"
-            values={readings.map((reading) => reading.temperature)}
+            values={readings.map((r) => r.temperature)}
             color="#d58a45"
             tint="#fbf0e5"
             icon="°"
@@ -157,7 +208,7 @@ export default function DashboardClient({ userName }: { userName: string }) {
           <MetricChart
             title="Air Humidity"
             subtitle="Relative humidity · %"
-            values={readings.map((reading) => reading.humidity)}
+            values={readings.map((r) => r.humidity)}
             color="#568bb6"
             tint="#e9f2f9"
             icon="≈"
@@ -179,11 +230,11 @@ export default function DashboardClient({ userName }: { userName: string }) {
             </p>
             <p className={styles.pumpDescription}>
               {pumpOn
-                ? "The latest mock reading reports the pump as active. Stop it whenever you need."
+                ? "The pump is currently active. Stop it whenever you need."
                 : "The pump is currently inactive. Start it when your plants need water."}
             </p>
             <button
-              className={`${styles.pumpButton} ${pumpOn ? styles.pumpButtonOn : styles.pumpButtonOff}`}
+              className={`${styles.pumpButton} ${pumpOn ? styles.pumpButtonOff : styles.pumpButtonOn}`}
               onClick={() => setPumpOn((isRunning) => !isRunning)}
               type="button"
               aria-pressed={pumpOn}
