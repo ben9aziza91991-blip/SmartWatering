@@ -32,3 +32,15 @@ model Session {
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
+
+model SensorData {
+  id           Int    @id @default(autoincrement())
+  iotNodeId    Int    @map("iot_node_id")
+  soilMoisture Float  @map("soil_moisture")
+  temperature  Float
+  humidity     Float
+  timestamp    String
+
+  @@index([iotNodeId, timestamp], map: "idx_sensor_node_time")
+  @@map("sensor_data")
+}
