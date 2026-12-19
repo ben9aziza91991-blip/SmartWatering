@@ -1,0 +1,145 @@
+.page {
+  display: grid;
+  min-height: 100vh;
+  place-items: center;
+  padding: 32px 24px 64px;
+  background:
+    radial-gradient(ellipse at 92% 0%, rgb(211 237 218 / 50%), transparent 31rem),
+    #f6f8f5;
+  color: #17251d;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.card {
+  width: min(100%, 460px);
+  padding: 40px;
+  border: 1px solid #e8ede8;
+  border-radius: 18px;
+  background: rgb(255 255 255 / 94%);
+  box-shadow: 0 8px 26px rgb(34 62 42 / 6%);
+}
+
+.card h1 {
+  margin: 0;
+  color: #19271e;
+  font-size: clamp(28px, 7vw, 34px);
+  letter-spacing: -0.06em;
+}
+
+.description {
+  margin: 10px 0 24px;
+  color: #738077;
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+.card form {
+  display: grid;
+  gap: 14px;
+}
+
+.card label {
+  display: grid;
+  gap: 8px;
+  color: #435449;
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.card input {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 1px solid #dfe7df;
+  border-radius: 10px;
+  outline: none;
+  background: #fbfcfb;
+  color: #17251d;
+  font: inherit;
+  font-size: 14px;
+  transition: border-color 160ms ease, box-shadow 160ms ease, background 160ms ease;
+}
+
+.card input::placeholder {
+  color: #9aa49c;
+}
+
+.card input:focus {
+  border-color: #55a66c;
+  background: white;
+  box-shadow: 0 0 0 4px rgb(50 139 80 / 12%);
+}
+
+.card button {
+  min-height: 49px;
+  margin-top: 4px;
+  border: 0;
+  border-radius: 10px;
+  background: #328b50;
+  box-shadow: 0 6px 16px rgb(50 139 80 / 18%);
+  color: white;
+  cursor: pointer;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  transition: background 160ms ease, transform 160ms ease;
+}
+
+.card button:hover:not(:disabled) {
+  background: #287844;
+  transform: translateY(-1px);
+}
+
+.card button:focus-visible,
+.switch a:focus-visible {
+  outline: 3px solid rgb(43 132 77 / 35%);
+  outline-offset: 3px;
+}
+
+.card button:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+.switch {
+  margin: 22px 0 0;
+  color: #738077;
+  font-size: 13px;
+  line-height: 1.6;
+  text-align: center;
+}
+
+.switch a {
+  color: #328b50;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.switch a:hover {
+  text-decoration: underline;
+}
+
+.footer {
+  position: absolute;
+  bottom: 20px;
+  margin: 0;
+  color: #8a958c;
+  font-size: 12px;
+}
+
+@media (max-width: 480px) {
+  .page {
+    padding: 24px 16px 64px;
+  }
+
+  .card {
+    padding: 32px 24px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card input,
+  .card button {
+    transition: none;
+  }
+}
